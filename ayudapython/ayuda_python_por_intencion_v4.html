@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué quieres hacer en Python?</title>
+<style>
+:root{
+  --bg:#f4f7fb; --panel:#ffffff; --text:#172033; --muted:#5e6b82;
+  --accent:#3157c8; --accent2:#e8eeff; --border:#dce3ef; --code:#111827;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:24px}
+header h1{margin:0 0 8px;font-size:clamp(25px,4vw,38px)}
+header p{margin:0;color:var(--muted);font-size:17px}
+.app{display:grid;grid-template-columns:330px 1fr;height:calc(100vh - 110px);overflow:hidden}
+aside{background:var(--panel);border-right:1px solid var(--border);padding:20px;overflow-y:auto;min-height:0}
+.search{width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:10px;font-size:16px;margin-bottom:14px}
+.search:focus{outline:none;border-color:var(--accent)}
+.menu{display:flex;flex-direction:column;gap:7px}
+.menu button{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer;font-size:15px;color:var(--text)}
+.menu button:hover,.menu button.active{background:var(--accent2);color:var(--accent);font-weight:700}
+main{padding:28px;max-width:1050px;overflow-y:auto;min-height:0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:25px;box-shadow:0 5px 18px rgba(20,35,70,.05);position:sticky;top:0}
+.badge{display:inline-block;background:var(--accent2);color:var(--accent);font-weight:700;border-radius:999px;padding:6px 10px;font-size:13px}
+h2{font-size:29px;margin:12px 0 8px}
+h3{margin-top:25px;margin-bottom:9px}
+p{line-height:1.55}
+pre{position:relative;background:var(--code);color:#f8fafc;padding:18px;border-radius:12px;overflow:auto;font-size:16px;line-height:1.5}
+code{font-family:Consolas,"Courier New",monospace}
+.note{border-left:5px solid var(--accent);background:#f7f9ff;padding:13px 15px;border-radius:8px;margin-top:18px}
+.warning{border-left-color:#b26a00;background:#fff8e8}
+.empty{color:var(--muted);padding:10px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 5px}
+.quick button{border:1px solid var(--border);background:white;border-radius:999px;padding:8px 12px;cursor:pointer}
+.quick button:hover{background:var(--accent2)}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr;height:auto;overflow:visible}
+ aside{border-right:0;border-bottom:1px solid var(--border);max-height:390px}
+ main{padding:16px;overflow:visible}
+ .card{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>¿Qué quieres hacer en Python?</h1>
+  <p>Busca por lo que necesitas hacer. No hace falta que conozcas el nombre del comando.</p>
+</header>
+
+<div class="app">
+<aside>
+  <input id="buscador" class="search" type="search" placeholder="Ej.: repetir, pedir dato, posición...">
+  <div class="quick">
+    <button onclick="buscar('repetir')">repetir</button>
+    <button onclick="buscar('lista')">lista</button>
+    <button onclick="buscar('si no')">si no</button>
+    <button onclick="buscar('posición')">posición</button>
+  </div>
+  <div id="menu" class="menu"></div>
+</aside>
+
+<main>
+  <div id="contenido" class="card"></div>
+</main>
+</div>
+
+<script>
+const ayudas = [
+{
+titulo:"Introducir un dato",
+claves:"introducir pedir leer entrada input teclado dato usuario",
+comando:"input()",
+exp:"Permite pedir un dato al usuario. input() devuelve texto.",
+codigo:`nombre = input("Escribe tu nombre: ")
+print(nombre)`,
+nota:"Si necesitas un número entero, conviértelo con int()."
+},
+{
+titulo:"Introducir un número entero",
+claves:"introducir pedir numero entero int input edad cantidad",
+comando:"int(input())",
+exp:"Pide un dato y lo convierte a número entero.",
+codigo:`edad = int(input("Introduce tu edad: "))
+print(edad)`
+},
+{
+titulo:"Introducir un número decimal",
+claves:"introducir pedir decimal float input numero",
+comando:"float(input())",
+exp:"Pide un dato y lo convierte a número decimal.",
+codigo:`precio = float(input("Introduce el precio: "))
+print(precio)`
+},
+{
+titulo:"Mostrar información",
+claves:"mostrar imprimir escribir salida pantalla print",
+comando:"print()",
+exp:"Muestra texto o valores en la pantalla.",
+codigo:`nombre = "Ana"
+print("Hola")
+print(nombre)`
+},
+{
+titulo:"Crear una variable",
+claves:"variable crear guardar asignar valor caja",
+comando:"=",
+exp:"Una variable permite guardar un valor con un nombre.",
+codigo:`puntos = 0
+nombre = "Lucía"
+temperatura = 21.5`
+},
+{
+titulo:"Cambiar el valor de una variable",
+claves:"variable cambiar modificar asignar valor",
+comando:"=",
+exp:"Puedes sustituir el valor guardado en una variable por otro.",
+codigo:`puntos = 5
+puntos = 8
+print(puntos)`
+},
+{
+titulo:"Sumar o restar a una variable",
+claves:"incrementar decrementar sumar uno restar contador variable",
+comando:"= variable + valor",
+exp:"Puedes calcular un nuevo valor a partir del valor que ya tenía la variable.",
+codigo:`puntos = 5
+puntos = puntos + 1
+print(puntos)
+
+puntos = puntos - 1`
+},
+{
+titulo:"Crear una lista y darle valores",
+claves:"lista array vector crear definir valores elementos",
+comando:"[ ]",
+exp:"Una lista guarda varios valores en un mismo nombre y mantiene su orden.",
+codigo:`numeros = [8, 3, 7, 2, 5]
+nombres = ["Ana", "Luis", "Sara"]`
+},
+{
+titulo:"Ir a una posición de una lista",
+claves:"lista array posicion posición indice índice acceder elemento",
+comando:"lista[indice]",
+exp:"Se accede a un elemento indicando su índice entre corchetes. En Python la primera posición es 0.",
+codigo:`numeros = [8, 3, 7, 2, 5]
+
+print(numeros[0])  # 8
+print(numeros[2])  # 7`,
+nota:"Índices: 0, 1, 2, 3... No empiezan en 1."
+},
+{
+titulo:"Cambiar el valor de una posición",
+claves:"lista array posicion posición modificar cambiar asignar elemento",
+comando:"lista[indice] = valor",
+exp:"Puedes sustituir el elemento que hay en una posición concreta.",
+codigo:`numeros = [8, 3, 7]
+numeros[1] = 10
+
+print(numeros)  # [8, 10, 7]`
+},
+{
+titulo:"Ir al elemento siguiente",
+claves:"lista siguiente posicion posición indice índice i mas uno",
+comando:"lista[i + 1]",
+exp:"Si i representa la posición actual, i + 1 representa la siguiente.",
+codigo:`actual = numeros[i]
+siguiente = numeros[i + 1]`
+},
+{
+titulo:"Saber cuántos elementos tiene una lista",
+claves:"lista tamaño tamano longitud cuantos elementos len",
+comando:"len()",
+exp:"len() devuelve el número de elementos de una lista.",
+codigo:`numeros = [8, 3, 7, 2, 5]
+cantidad = len(numeros)
+
+print(cantidad)  # 5`
+},
+{
+titulo:"Recorrer una lista usando posiciones",
+claves:"recorrer lista posiciones indices índices for range repetir",
+comando:"for + range()",
+exp:"Permite visitar las posiciones de una lista una a una.",
+codigo:`numeros = [8, 3, 7, 2, 5]
+
+for i in range(len(numeros)):
+    print(i, numeros[i])`
+},
+{
+titulo:"Recorrer los elementos de una lista",
+claves:"recorrer lista elementos valores for cada",
+comando:"for ... in lista",
+exp:"Permite obtener directamente cada valor de una lista.",
+codigo:`numeros = [8, 3, 7, 2, 5]
+
+for numero in numeros:
+    print(numero)`
+},
+{
+titulo:"Repetir un número determinado de veces",
+claves:"repetir veces bucle for range numero determinado",
+comando:"for ... in range()",
+exp:"Usa for cuando sabes cuántas repeticiones quieres realizar.",
+codigo:`for i in range(5):
+    print("Hola")`,
+nota:"range(5) genera 0, 1, 2, 3 y 4."
+},
+{
+titulo:"Repetir mientras se cumpla una condición",
+claves:"repetir mientras condicion condición bucle while hasta cambio",
+comando:"while",
+exp:"while repite un bloque mientras su condición sea verdadera.",
+codigo:`numero = 0
+
+while numero < 5:
+    print(numero)
+    numero = numero + 1`
+},
+{
+titulo:"Hacer algo solo SI se cumple una condición",
+claves:"si condicion condición decidir if solo",
+comando:"if",
+exp:"Ejecuta las instrucciones indentadas únicamente cuando la condición es verdadera.",
+codigo:`edad = 18
+
+if edad >= 18:
+    print("Es mayor de edad")`
+},
+{
+titulo:"Hacer algo solo en el SI NO",
+claves:"solo si no sino else no hacer nada en si pass condicion condición",
+comando:"if / pass / else",
+exp:"Úsalo cuando quieres comprobar una condición, no hacer nada si se cumple y ejecutar instrucciones únicamente en el SI NO. En Python un bloque no puede quedar vacío, por eso se escribe pass.",
+codigo:`pepe = 8
+juan = 10
+
+if pepe > juan:
+    pass
+else:
+    print("Juan es mayor o igual que Pepe")`,
+nota:"pass significa: aquí no ejecutes ninguna instrucción. Permite dejar vacío, de forma explícita, el bloque del SI."
+},
+{
+titulo:"Hacer una cosa SI y otra SI NO",
+claves:"si no sino else if condicion condición alternativa ambos",
+comando:"if / else",
+exp:"Permite elegir entre dos caminos.",
+codigo:`nota = 7
+
+if nota >= 5:
+    print("Aprobado")
+else:
+    print("No aprobado")`
+},
+{
+titulo:"Elegir entre varias posibilidades",
+claves:"si varias condiciones elif else if alternativas",
+comando:"if / elif / else",
+exp:"elif permite comprobar otras condiciones cuando la anterior no se cumple.",
+codigo:`nota = 7
+
+if nota < 5:
+    print("No aprobado")
+elif nota < 9:
+    print("Aprobado")
+else:
+    print("Sobresaliente")`
+},
+{
+titulo:"Comparar valores",
+claves:"comparar mayor menor igual distinto operadores condicion condición",
+comando:">  <  >=  <=  ==  !=",
+exp:"Los comparadores producen un resultado verdadero o falso.",
+codigo:`a > b     # mayor que
+a < b     # menor que
+a >= b    # mayor o igual
+a <= b    # menor o igual
+a == b    # igual
+a != b    # distinto`,
+nota:"Para comparar igualdad se usa ==. Un solo = sirve para asignar un valor."
+},
+{
+titulo:"Combinar condiciones",
+claves:"condiciones combinar y o no and or not logicos lógicos",
+comando:"and / or / not",
+exp:"Permiten construir condiciones con varias comprobaciones.",
+codigo:`if edad >= 18 and edad <= 65:
+    print("Condición cumplida")
+
+if opcion == 1 or opcion == 2:
+    print("Opción válida")`
+},
+{
+titulo:"Intercambiar dos valores de una lista",
+claves:"intercambiar cambiar posiciones elementos auxiliar lista",
+comando:"variable auxiliar",
+exp:"Una variable auxiliar permite conservar temporalmente un valor mientras se intercambian dos posiciones.",
+codigo:`auxiliar = numeros[i]
+numeros[i] = numeros[i + 1]
+numeros[i + 1] = auxiliar`,
+nota:"Se muestra con variable auxiliar para que puedas ver cada paso del intercambio."
+},
+{
+titulo:"Repetir dentro de otra repetición",
+claves:"repetir dentro anidado anidados bucles for dos",
+comando:"bucles anidados",
+exp:"Un bucle puede estar dentro de otro. El interior se ejecuta en cada vuelta del exterior.",
+codigo:`for i in range(3):
+    for j in range(4):
+        print(i, j)`
+}
+];
+
+const menu = document.getElementById("menu");
+const contenido = document.getElementById("contenido");
+const buscador = document.getElementById("buscador");
+
+function esc(s){
+ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function mostrar(a, boton=null){
+ document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+ if(boton) boton.classList.add("active");
+ contenido.innerHTML = `
+   <span class="badge">${esc(a.comando)}</span>
+   <h2>${esc(a.titulo)}</h2>
+   <p>${esc(a.exp)}</p>
+   <h3>Cómo se escribe</h3>
+   <pre><code>${esc(a.codigo)}</code></pre>
+   ${a.nota ? `<div class="note">${esc(a.nota)}</div>` : ""}
+ `;
+}
+
+function render(filtro=""){
+ menu.innerHTML="";
+ const f=filtro.trim().toLowerCase();
+ const resultados=ayudas.filter(a =>
+   !f || (a.titulo+" "+a.claves+" "+a.comando).toLowerCase().includes(f)
+ );
+ if(!resultados.length){
+   menu.innerHTML='<div class="empty">No encuentro esa acción. Prueba con otra palabra.</div>';
+   contenido.innerHTML='<h2>Sin resultados</h2><p>Prueba, por ejemplo: <b>repetir</b>, <b>lista</b>, <b>posición</b>, <b>comparar</b>, <b>pedir</b> o <b>si no</b>.</p>';
+   return;
+ }
+ resultados.forEach((a,index)=>{
+   const b=document.createElement("button");
+   b.textContent=a.titulo;
+   b.onclick=()=>mostrar(a,b);
+   menu.appendChild(b);
+   if(index===0) mostrar(a,b);
+ });
+}
+
+function buscar(texto){
+ buscador.value=texto;
+ render(texto);
+}
+
+buscador.addEventListener("input",e=>render(e.target.value));
+render();
+</script>
+</body>
+</html>
