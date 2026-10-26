@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de memoria - Ordenación</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6f8;
+        color: #1f2937;
+    }
+
+    header {
+        background: #263238;
+        color: white;
+        padding: 18px 25px;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 25px;
+    }
+
+    header p {
+        margin: 7px 0 0;
+        color: #cfd8dc;
+    }
+
+    .contenedor {
+        max-width: 1250px;
+        margin: auto;
+        padding: 20px;
+    }
+
+    .panel {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+
+    h2 {
+        margin-top: 0;
+    }
+
+    /* LISTA */
+
+    .memoria-lista {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin: 30px 0;
+    }
+
+    .posicion {
+        text-align: center;
+    }
+
+    .indice {
+        font-size: 14px;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    .celda {
+        width: 90px;
+        height: 80px;
+        border: 3px solid #455a64;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 30px;
+        font-weight: bold;
+        background: #ffffff;
+        transition: .3s;
+    }
+
+    .direccion {
+        margin-top: 5px;
+        font-size: 12px;
+        color: #777;
+    }
+
+    .seleccionada {
+        background: #fff3cd;
+        border-color: #f59e0b;
+    }
+
+    .comparada {
+        background: #dbeafe;
+        border-color: #2563eb;
+    }
+
+    .modificada {
+        background: #dcfce7;
+        border-color: #16a34a;
+    }
+
+    /* VARIABLES */
+
+    .variables {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .variable {
+        text-align: center;
+    }
+
+    .variable-nombre {
+        font-weight: bold;
+        margin-bottom: 6px;
+        font-size: 18px;
+    }
+
+    .variable-caja {
+        width: 120px;
+        height: 70px;
+        border: 3px solid #7c3aed;
+        background: #f3e8ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        font-weight: bold;
+    }
+
+    /* PARTE INFERIOR */
+
+    .dos-columnas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    /* CÓDIGO */
+
+    .codigo {
+        background: #1e1e1e;
+        color: #ddd;
+        padding: 15px;
+        border-radius: 8px;
+        font-family: Consolas, monospace;
+        font-size: 15px;
+        overflow-x: auto;
+    }
+
+    .linea {
+        padding: 5px 8px;
+        white-space: pre;
+        border-left: 5px solid transparent;
+    }
+
+    .activa {
+        background: #37474f;
+        color: #fff;
+        border-left: 5px solid #ffca28;
+        font-weight: bold;
+    }
+
+    /* EXPLICACIÓN */
+
+    .explicacion {
+        min-height: 180px;
+        background: #eef6ff;
+        border-left: 5px solid #1976d2;
+        padding: 18px;
+        border-radius: 6px;
+        font-size: 18px;
+        line-height: 1.5;
+    }
+
+    .instruccion {
+        font-family: Consolas, monospace;
+        font-weight: bold;
+        color: #b91c1c;
+        font-size: 20px;
+    }
+
+    /* BOTONES */
+
+    .controles {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    button {
+        border: none;
+        border-radius: 7px;
+        padding: 13px 25px;
+        font-size: 17px;
+        cursor: pointer;
+    }
+
+    #siguiente {
+        background: #1976d2;
+        color: white;
+    }
+
+    #reiniciar {
+        background: #616161;
+        color: white;
+    }
+
+    button:hover {
+        opacity: .88;
+    }
+
+    .contador {
+        text-align: center;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    @media(max-width: 850px) {
+        .dos-columnas {
+            grid-template-columns: 1fr;
+        }
+
+        .celda {
+            width: 60px;
+            height: 65px;
+            font-size: 23px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Simulador de ejecución y memoria</h1>
+    <p>Ordenación de una lista mediante intercambios</p>
+</header>
+
+<div class="contenedor">
+
+    <!-- MEMORIA DE LA LISTA -->
+
+    <div class="panel">
+
+        <h2>1. Lista almacenada en memoria</h2>
+
+        <div class="memoria-lista">
+
+            <div class="posicion">
+                <div class="indice">lista[0]</div>
+                <div class="celda" id="celda0">37</div>
+                <div class="direccion">posición 0</div>
+            </div>
+
+            <div class="posicion">
+                <div class="indice">lista[1]</div>
+                <div class="celda" id="celda1">8</div>
+                <div class="direccion">posición 1</div>
+            </div>
+
+            <div class="posicion">
+                <div class="indice">lista[2]</div>
+                <div class="celda" id="celda2">52</div>
+                <div class="direccion">posición 2</div>
+            </div>
+
+            <div class="posicion">
+                <div class="indice">lista[3]</div>
+                <div class="celda" id="celda3">14</div>
+                <div class="direccion">posición 3</div>
+            </div>
+
+            <div class="posicion">
+                <div class="indice">lista[4]</div>
+                <div class="celda" id="celda4">29</div>
+                <div class="direccion">posición 4</div>
+            </div>
+
+        </div>
+
+        <h2>2. Variables almacenadas en memoria</h2>
+
+        <div class="variables">
+
+            <div class="variable">
+                <div class="variable-nombre">i</div>
+                <div class="variable-caja" id="varI">--</div>
+            </div>
+
+            <div class="variable">
+                <div class="variable-nombre">guardar</div>
+                <div class="variable-caja" id="varGuardar">--</div>
+            </div>
+
+            <div class="variable">
+                <div class="variable-nombre">movi</div>
+                <div class="variable-caja" id="varMovi">--</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONTROLES -->
+
+    <div class="controles">
+        <button id="siguiente" onclick="siguientePaso()">
+            ▶ Ejecutar siguiente instrucción
+        </button>
+
+        <button id="reiniciar" onclick="reiniciar()">
+            ↻ Reiniciar
+        </button>
+    </div>
+
+    <div class="contador" id="contador">
+        Pulsa «Ejecutar siguiente instrucción» para comenzar.
+    </div>
+
+
+    <!-- CÓDIGO + EXPLICACIÓN -->
+
+    <div class="dos-columnas">
+
+        <div class="panel">
+
+            <h2>Código Python</h2>
+
+            <div class="codigo">
+
+<div class="linea" id="L0">lista = [37, 8, 52, 14, 29]</div>
+<div class="linea" id="L1"></div>
+<div class="linea" id="L2">movi = "s"</div>
+<div class="linea" id="L3"></div>
+<div class="linea" id="L4">while movi == "s":</div>
+<div class="linea" id="L5">    movi = "n"</div>
+<div class="linea" id="L6">    i = 0</div>
+<div class="linea" id="L7"></div>
+<div class="linea" id="L8">    while i &lt; 4:</div>
+<div class="linea" id="L9">        if lista[i] &lt; lista[i + 1]:</div>
+<div class="linea" id="L10">            pass</div>
+<div class="linea" id="L11">        else:</div>
+<div class="linea" id="L12">            guardar = lista[i]</div>
+<div class="linea" id="L13">            lista[i] = lista[i + 1]</div>
+<div class="linea" id="L14">            lista[i + 1] = guardar</div>
+<div class="linea" id="L15">            movi = "s"</div>
+<div class="linea" id="L16"></div>
+<div class="linea" id="L17">        i = i + 1</div>
+<div class="linea" id="L18"></div>
+<div class="linea" id="L19">print(lista)</div>
+
+            </div>
+
+        </div>
+
+
+        <div class="panel">
+
+            <h2>¿Qué está ocurriendo?</h2>
+
+            <div class="explicacion" id="explicacion">
+
+                Todavía no se ha ejecutado ninguna instrucción.
+
+                <br><br>
+
+                Observa que tenemos reservadas cinco posiciones para la
+                lista y tres variables: <b>i</b>, <b>guardar</b> y
+                <b>movi</b>.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================================
+   ESTADO DEL PROGRAMA
+   ========================================================== */
+
+let lista;
+let movi;
+let i;
+let guardar;
+
+let estado;
+let pasos;
+
+
+/* ==========================================================
+   INICIALIZACIÓN
+   ========================================================== */
+
+function iniciar() {
+
+    lista = [37, 8, 52, 14, 29];
+
+    movi = undefined;
+    i = undefined;
+    guardar = undefined;
+
+    /*
+       Estados:
+
+       inicio
+       asignarMovi
+       comprobarWhileExterior
+       ponerMoviN
+       ponerI0
+       comprobarWhileInterior
+       comparar
+       guardarValor
+       copiarDerechaIzquierda
+       copiarGuardarDerecha
+       marcarMovimiento
+       incrementarI
+       final
+    */
+
+    estado = "inicio";
+
+    pasos = 0;
+
+    actualizarPantalla();
+
+    limpiarLineas();
+
+    document.getElementById("explicacion").innerHTML =
+        `Todavía no se ha ejecutado ninguna instrucción.
+        <br><br>
+        La lista tiene cinco posiciones de memoria.
+        Las variables todavía no tienen ningún valor.`;
+
+    document.getElementById("contador").innerHTML =
+        "Pulsa «Ejecutar siguiente instrucción» para comenzar.";
+}
+
+
+/* ==========================================================
+   EJECUTAR UN PASO
+   ========================================================== */
+
+function siguientePaso() {
+
+    pasos++;
+
+    limpiarLineas();
+    limpiarCeldas();
+
+    switch(estado) {
+
+        /* -------------------------------------------------- */
+
+        case "inicio":
+
+            marcarLinea(0);
+
+            explicar(
+                `Se crea la lista:
+                <br><span class="instruccion">
+                lista = [37, 8, 52, 14, 29]
+                </span>
+                <br><br>
+                Cada valor queda almacenado en una posición
+                diferente de la lista.`
+            );
+
+            estado = "asignarMovi";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "asignarMovi":
+
+            movi = "s";
+
+            marcarLinea(2);
+
+            explicar(
+                `Ejecutamos:
+                <br><span class="instruccion">movi = "s"</span>
+                <br><br>
+                La variable <b>movi</b> recibe el valor
+                <b>"s"</b>.
+                <br><br>
+                Esto permitirá entrar en la repetición exterior.`
+            );
+
+            estado = "comprobarWhileExterior";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "comprobarWhileExterior":
+
+            marcarLinea(4);
+
+            explicar(
+                `Comprobamos:
+                <br><span class="instruccion">
+                while movi == "s"
+                </span>
+                <br><br>
+                En memoria <b>movi = "${movi}"</b>.`
+            );
+
+            if (movi === "s") {
+                estado = "ponerMoviN";
+            }
+            else {
+                estado = "final";
+            }
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "ponerMoviN":
+
+            movi = "n";
+
+            marcarLinea(5);
+
+            explicar(
+                `Nada más entrar en la repetición hacemos:
+                <br><span class="instruccion">
+                movi = "n"
+                </span>
+                <br><br>
+                Suponemos inicialmente que durante este recorrido
+                no será necesario mover ningún elemento.`
+            );
+
+            estado = "ponerI0";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "ponerI0":
+
+            i = 0;
+
+            marcarLinea(6);
+
+            explicar(
+                `Inicializamos:
+                <br><span class="instruccion">i = 0</span>
+                <br><br>
+                La variable <b>i</b> señala ahora la primera
+                posición de la lista.`
+            );
+
+            estado = "comprobarWhileInterior";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "comprobarWhileInterior":
+
+            marcarLinea(8);
+
+            if (i < 4) {
+
+                seleccionar(i, "seleccionada");
+                seleccionar(i + 1, "comparada");
+
+                explicar(
+                    `Comprobamos:
+                    <br><span class="instruccion">i &lt; 4</span>
+                    <br><br>
+                    Actualmente <b>i = ${i}</b>.
+                    <br><br>
+                    Como ${i} &lt; 4, continuamos recorriendo
+                    la lista.`
+                );
+
+                estado = "comparar";
+
+            }
+            else {
+
+                explicar(
+                    `Comprobamos:
+                    <br><span class="instruccion">i &lt; 4</span>
+                    <br><br>
+                    Ahora <b>i = ${i}</b>.
+                    <br><br>
+                    La condición es falsa. Hemos terminado
+                    este recorrido de la lista.`
+                );
+
+                estado = "comprobarWhileExterior";
+            }
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "comparar":
+
+            marcarLinea(9);
+
+            seleccionar(i, "seleccionada");
+            seleccionar(i + 1, "comparada");
+
+            let izquierda = lista[i];
+            let derecha = lista[i + 1];
+
+            if (izquierda < derecha) {
+
+                explicar(
+                    `Comparamos:
+                    <br><span class="instruccion">
+                    lista[${i}] &lt; lista[${i + 1}]
+                    </span>
+                    <br><br>
+                    ${izquierda} &lt; ${derecha}
+                    <br><br>
+                    La condición es <b>verdadera</b>.
+                    Los valores ya están en el orden correcto,
+                    por lo que <b>no hacemos ningún intercambio</b>.`
+                );
+
+                estado = "incrementarI";
+
+            }
+            else {
+
+                explicar(
+                    `Comparamos:
+                    <br><span class="instruccion">
+                    lista[${i}] &lt; lista[${i + 1}]
+                    </span>
+                    <br><br>
+                    ${izquierda} &lt; ${derecha}
+                    <br><br>
+                    La condición es <b>falsa</b>.
+                    Tenemos que intercambiar los dos valores.`
+                );
+
+                estado = "guardarValor";
+            }
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "guardarValor":
+
+            guardar = lista[i];
+
+            marcarLinea(12);
+
+            seleccionar(i, "seleccionada");
+
+            explicar(
+                `Ejecutamos:
+                <br><span class="instruccion">
+                guardar = lista[${i}]
+                </span>
+                <br><br>
+                Copiamos el valor <b>${lista[i]}</b> de
+                lista[${i}] en la variable <b>guardar</b>.
+                <br><br>
+                La lista todavía no ha cambiado.`
+            );
+
+            estado = "copiarDerechaIzquierda";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "copiarDerechaIzquierda":
+
+            let valorDerecha = lista[i + 1];
+
+            lista[i] = lista[i + 1];
+
+            marcarLinea(13);
+
+            seleccionar(i, "modificada");
+            seleccionar(i + 1, "comparada");
+
+            explicar(
+                `Ejecutamos:
+                <br><span class="instruccion">
+                lista[${i}] = lista[${i + 1}]
+                </span>
+                <br><br>
+                El valor <b>${valorDerecha}</b> se copia
+                desde la posición ${i + 1} a la posición ${i}.
+                <br><br>
+                Observa que temporalmente pueden aparecer
+                <b>dos valores iguales en la lista</b>.
+                El valor anterior está protegido en
+                <b>guardar</b>.`
+            );
+
+            estado = "copiarGuardarDerecha";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "copiarGuardarDerecha":
+
+            lista[i + 1] = guardar;
+
+            marcarLinea(14);
+
+            seleccionar(i + 1, "modificada");
+
+            explicar(
+                `Ejecutamos:
+                <br><span class="instruccion">
+                lista[${i + 1}] = guardar
+                </span>
+                <br><br>
+                Copiamos el contenido de <b>guardar</b>
+                (${guardar}) en la posición ${i + 1}.
+                <br><br>
+                El intercambio ha terminado.`
+            );
+
+            estado = "marcarMovimiento";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "marcarMovimiento":
+
+            movi = "s";
+
+            marcarLinea(15);
+
+            explicar(
+                `Como hemos realizado un intercambio:
+                <br><span class="instruccion">
+                movi = "s"
+                </span>
+                <br><br>
+                Esto indica que la lista ha cambiado y será
+                necesario realizar otro recorrido completo.`
+            );
+
+            estado = "incrementarI";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "incrementarI":
+
+            i = i + 1;
+
+            marcarLinea(17);
+
+            explicar(
+                `Avanzamos a la siguiente posición:
+                <br><span class="instruccion">
+                i = i + 1
+                </span>
+                <br><br>
+                Ahora <b>i = ${i}</b>.`
+            );
+
+            estado = "comprobarWhileInterior";
+
+            break;
+
+
+        /* -------------------------------------------------- */
+
+        case "final":
+
+            marcarLinea(19);
+
+            explicar(
+                `<b>El algoritmo ha terminado.</b>
+                <br><br>
+                Se ha realizado un recorrido completo sin
+                ningún intercambio.
+                <br><br>
+                Por eso <b>movi = "n"</b>.
+                <br><br>
+                Lista final:
+                <br><br>
+                <span class="instruccion">
+                [${lista.join(", ")}]
+                </span>`
+            );
+
+            document.getElementById("siguiente").disabled = true;
+
+            break;
+    }
+
+    actualizarPantalla();
+
+    document.getElementById("contador").innerHTML =
+        "Paso de ejecución: " + pasos;
+}
+
+
+/* ==========================================================
+   ACTUALIZAR MEMORIA
+   ========================================================== */
+
+function actualizarPantalla() {
+
+    for (let j = 0; j < 5; j++) {
+        document.getElementById("celda" + j).innerText = lista[j];
+    }
+
+    document.getElementById("varI").innerText =
+        i === undefined ? "--" : i;
+
+    document.getElementById("varGuardar").innerText =
+        guardar === undefined ? "--" : guardar;
+
+    document.getElementById("varMovi").innerText =
+        movi === undefined ? "--" : movi;
+}
+
+
+/* ==========================================================
+   UTILIDADES VISUALES
+   ========================================================== */
+
+function marcarLinea(numero) {
+
+    let linea = document.getElementById("L" + numero);
+
+    if (linea) {
+        linea.classList.add("activa");
+    }
+}
+
+
+function limpiarLineas() {
+
+    document.querySelectorAll(".linea").forEach(function(linea) {
+        linea.classList.remove("activa");
+    });
+}
+
+
+function seleccionar(numero, clase) {
+
+    let celda = document.getElementById("celda" + numero);
+
+    if (celda) {
+        celda.classList.add(clase);
+    }
+}
+
+
+function limpiarCeldas() {
+
+    document.querySelectorAll(".celda").forEach(function(celda) {
+
+        celda.classList.remove("seleccionada");
+        celda.classList.remove("comparada");
+        celda.classList.remove("modificada");
+
+    });
+}
+
+
+function explicar(texto) {
+
+    document.getElementById("explicacion").innerHTML = texto;
+}
+
+
+/* ==========================================================
+   REINICIAR
+   ========================================================== */
+
+function reiniciar() {
+
+    document.getElementById("siguiente").disabled = false;
+
+    iniciar();
+}
+
+
+/* ==========================================================
+   ARRANQUE
+   ========================================================== */
+
+iniciar();
+
+</script>
+
+</body>
+</html>
